@@ -25,27 +25,67 @@
                 <strong>[진행률] </strong> <span id="goal_percent">(현재 진행률이 들어갑니다)</span>
             </div>
         </div>
+        <!-- 우측 버튼 부-->
         <div class="button_zone">
+            <!-- 수령 버튼 -->
             <button class="receiver_button">
                 <div class="receiver_name">(문서 수령자 이름이 들어갑니다)</div>
-                <div class="complete_text">수령완료시 버튼을 눌러주세요</div>
+                <div class="complete_text">문서 수령완료</div>
             </button>
-            <div class ="bottom_buttons">
-                <button class="extra_button_1">추가 버튼 1</button>
-                <button class="extra_button_2">추가 버튼 2</button>
+            <!-- 하부 버튼들 -->
+            <div class="bottom_buttons">
+                <!-- 목적지 선택 버튼 -->
+                <div class="destination_grid">
+                    <button class="destination_button" data-goal="7호관A동">7호관A동</button>
+                    <button class="destination_button" data-goal="7호관B동">7호관B동</button>
+                    <button class="destination_button" data-goal="8호관">8호관</button>
+                    <button class="destination_button" data-goal="약학관">약학관</button>
+                </div>
+
+                <!-- 출발 및 정지 버튼-->
+                <div class="control_grid">
+                    <button class="start_button">
+                        <span class="icon">▶</span>
+                        <span class="label">출발</span>
+                    </button>
+                    <button class="stop_button">
+                        <span class="icon">❚❚</span>
+                        <span class="label">정지</span>
+                    </button>
+                    
+                </div>
             </div>
+
         </div>
     </main>
     <footer>
         &copy; 2025 CAPSTONE+ Team. 도큐딜리. All rights reserved.
     </footer>
 <script>
-document.querySelector('.extra_button_1').addEventListener('click', function() {
-    fetch('/button1', {method: 'POST'});
+// 서버에게 목적지 전달
+document.querySelectorAll('.destination_button').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const goal = btn.dataset.goal;
+        fetch('/set_goal', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ goal })
+        });
+    });
 });
-document.querySelector('.extra_button_2').addEventListener('click', function() {
-    fetch('/button2', {method: 'POST'});
+
+// 서버에게 출발 - 정지 명령 전달
+document.querySelector('.stop_button').addEventListener('click', () => {
+    fetch('/stop', { method: 'POST' });
 });
+
+document.querySelector('.start_button').addEventListener('click', () => {
+    fetch('/start', { method: 'POST' });
+});
+
+// 서버에게 문서 수신확인 전달
 document.querySelector('.receiver_button').addEventListener('click', function() {
     fetch('/receiver', {method: 'POST'});
 });

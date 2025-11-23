@@ -1,6 +1,6 @@
 import threading
 import tkinter as tk
-from fastapi import FastAPI
+from fastapi import FastAPI , Request
 from fastapi.responses import Response, JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -19,10 +19,16 @@ current_progress = {"percent": 75}
 current_goal = {"goal": "A동 정문"}
 current_receiver = {"name": "수신자 이름"}
 
-@app.post("/button1")
-async def button1():
-    print("추가 버튼 1 눌림")
-    return Response(status_code=204)
+@app.post("/set_goal")
+async def set_goal(request: Request):
+    data = await request.json()
+    goal = data.get("goal")
+    if goal:
+        current_goal["goal"] = goal
+        print(f"목표 갱신(버튼): {goal}")
+        return Response(status_code=204)
+    return JSONResponse({"detail": "goal 값이 필요합니다."}, status_code=400)
+
 
 @app.post("/button2")
 async def button2():
@@ -45,6 +51,18 @@ async def get_progress():
 @app.get("/goal")
 async def get_goal():
     return JSONResponse(current_goal)
+
+@app.post("/stop")
+async def stop():
+    print("차량 정지 명령 수신")
+    # TODO: 여기서 ROS2 토픽 publish / 시리얼 전송 등으로 실제 정지 명령 연동
+    return Response(status_code=204)
+
+@app.post("/start")
+async def start():
+    print("차량 출발 명령 수신")
+    # TODO: 여기서 실제 출발 명령 연동
+    return Response(status_code=204)
 
 @app.get("/receiver_name")
 async def get_receiver_name():
